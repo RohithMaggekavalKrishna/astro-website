@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Your Star Reading</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D9A0;
+    --gold-pale: #FBF4E3;
+    --deep: #1A1228;
+    --deep2: #231A35;
+    --mid: #3D2E58;
+    --text: #2A1F3D;
+    --muted: #6B5F82;
+    --white: #FEFCF8;
+    --card-bg: rgba(255,255,255,0.92);
+    --border: rgba(201,168,76,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield */
+  .starfield {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 20% 20%, #2D1B4E 0%, #1A1228 40%, #0D0A18 100%);
+    overflow: hidden;
+  }
+  .starfield::before, .starfield::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1px),
+      radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px),
+      radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px);
+    background-size: 200px 200px, 120px 120px, 80px 80px;
+    background-position: 0 0, 60px 60px, 30px 30px;
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  .starfield::after {
+    background-size: 150px 150px, 90px 90px, 50px 50px;
+    background-position: 100px 100px, 20px 80px, 70px 10px;
+    animation-duration: 9s;
+    opacity: 0.6;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+  }
+
+  /* Layout */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 620px; margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    min-height: 100vh;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-symbol {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(201,168,76,0.5);
+    animation: glow 3s ease-in-out infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 20px rgba(201,168,76,0.3); }
+    to { text-shadow: 0 0 40px rgba(201,168,76,0.8), 0 0 80px rgba(201,168,76,0.3); }
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    backdrop-filter: blur(20px);
+    animation: fadeUp 0.8s 0.2s ease both;
+    box-shadow: 0 8px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,168,76,0.1);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  .field { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 14px;
+    background: #FAF7F0;
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+  }
+  .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B5F82' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer; }
+
+  .divider { height: 1px; background: rgba(201,168,76,0.15); margin: 1.5rem 0; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #C9A84C, #A8853A);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.35);
+  }
+  .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(201,168,76,0.45); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .note { text-align: center; font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 1rem; letter-spacing: 0.03em; }
+
+  /* Results */
+  #result-view { display: none; }
+  .result-hero {
+    text-align: center;
+    padding: 1.5rem 0 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .result-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .result-dob { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+  .sign-pill {
+    display: inline-block;
+    margin-top: 12px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-size: 13px;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+  }
+
+  .sections-list { display: flex; flex-direction: column; gap: 1rem; }
+  .sec-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    backdrop-filter: blur(16px);
+    animation: fadeUp 0.5s ease both;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.2);
+  }
+  .sec-card:nth-child(1) { animation-delay: 0.05s; }
+  .sec-card:nth-child(2) { animation-delay: 0.1s; }
+  .sec-card:nth-child(3) { animation-delay: 0.15s; }
+  .sec-card:nth-child(4) { animation-delay: 0.2s; }
+  .sec-card:nth-child(5) { animation-delay: 0.25s; }
+  .sec-card:nth-child(6) { animation-delay: 0.3s; }
+  .sec-card:nth-child(7) { animation-delay: 0.35s; }
+  .sec-card:nth-child(8) { animation-delay: 0.4s; }
+
+  .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .sec-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .sec-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .sec-body {
+    font-size: 14px;
+    color: #4A3D65;
+    line-height: 1.75;
+  }
+
+  .strength-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .strength-tag {
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #7A5C1E;
+    font-weight: 500;
+  }
+
+  .lucky-row { display: flex; align-items: center; gap: 14px; }
+  .color-swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.6); flex-shrink: 0; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
+
+  .advice-box {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.04));
+    border-left: 3px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+    font-size: 14px;
+    color: #4A3D65;
+    line-height: 1.75;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 8px 18px;
+    color: rgba(255,255,255,0.5);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+
+  .loading-wrap {
+    text-align: center; padding: 4rem 1rem;
+    animation: fadeUp 0.4s ease both;
+  }
+  .orbit {
+    width: 48px; height: 48px;
+    border: 2px solid rgba(201,168,76,0.2);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 1.25rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-wrap p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: rgba(255,255,255,0.5);
+    font-style: italic;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    margin-top: 2rem;
+    letter-spacing: 0.03em;
+  }
+
+  @media (max-width: 480px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }
+    .card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="starfield"></div>
+
+<div class="wrapper">
+
+  <!-- FORM VIEW -->
+  <div id="form-view">
+    <div class="hero">
+      <span class="hero-symbol">✦</span>
+      <h1>Your Star Reading</h1>
+      <p>Personal · Simple · In plain language</p>
+    </div>
+
+    <div class="card">
+      <div class="form-grid full" style="margin-bottom:1rem">
+        <div class="field">
+          <label>Your full name</label>
+          <input type="text" id="name" placeholder="e.g. Priya Sharma" />
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:1rem">
+        <div class="field">
+          <label>Date of birth</label>
+          <input type="date" id="dob" />
+        </div>
+        <div class="field">
+          <label>Time of birth (approx. ok)</label>
+          <input type="time" id="tob" />
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:1rem">
+        <div class="field">
+          <label>Place of birth</label>
+          <input type="text" id="pob" placeholder="e.g. Mumbai, Maharashtra" />
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <select id="gender">
+            <option value="">Select...</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="other">Other / Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid full" style="margin-bottom:1.5rem">
+        <div class="field">
+          <label>What's most on your mind right now?</label>
+          <select id="concern">
+            <option value="general">My overall life</option>
+            <option value="career">Career and job growth</option>
+            <option value="love">Love and relationships</option>
+            <option value="money">Money and finances</option>
+            <option value="health">Health and wellbeing</option>
+            <option value="family">Family and marriage</option>
+          </select>
+        </div>
+      </div>
+      <button class="submit-btn" id="submit-btn" onclick="getReading()">See my reading ✦</button>
+    </div>
+    <p class="note">Your details are used only to generate your reading and are never stored.</p>
+  </div>
+
+  <!-- RESULT VIEW -->
+  <div id="result-view">
+    <button class="back-btn" onclick="goBack()">← New reading</button>
+    <div id="result-content"></div>
+  </div>
+
+</div>
+
+<script>
+const ZODIAC = [
+  {sign:'Capricorn',emoji:'♑'},{sign:'Aquarius',emoji:'♒'},{sign:'Pisces',emoji:'♓'},
+  {sign:'Aries',emoji:'♈'},{sign:'Taurus',emoji:'♉'},{sign:'Gemini',emoji:'♊'},
+  {sign:'Cancer',emoji:'♋'},{sign:'Leo',emoji:'♌'},{sign:'Virgo',emoji:'♍'},
+  {sign:'Libra',emoji:'♎'},{sign:'Scorpio',emoji:'♏'},{sign:'Sagittarius',emoji:'♐'}
+];
+const ZODIAC_DATES = [
+  [12,22,1,19],[1,20,2,18],[2,19,3,20],[3,21,4,19],[4,20,5,20],[5,21,6,20],
+  [6,21,7,22],[7,23,8,22],[8,23,9,22],[9,23,10,22],[10,23,11,21],[11,22,12,21]
+];
+
+function getZodiac(dobStr) {
+  if (!dobStr) return {sign:'Unknown', emoji:'✦'};
+  const d = new Date(dobStr), m = d.getMonth()+1, day = d.getDate();
+  for (let i = 0; i < ZODIAC_DATES.length; i++) {
+    const [sm,sd,em,ed] = ZODIAC_DATES[i];
+    if ((m===sm && day>=sd)||(m===em && day<=ed)) return ZODIAC[i];
+  }
+  return ZODIAC[0];
+}
+
+function dobFmt(dob) {
+  if (!dob) return '';
+  return new Date(dob).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+}
+
+function goBack() {
+  document.getElementById('form-view').style.display = '';
+  document.getElementById('result-view').style.display = 'none';
+}
+
+async function getReading() {
+  const name = document.getElementById('name').value.trim();
+  const dob = document.getElementById('dob').value;
+  const tob = document.getElementById('tob').value;
+  const pob = document.getElementById('pob').value.trim();
+  const gender = document.getElementById('gender').value;
+  const concern = document.getElementById('concern').value;
+
+  if (!name || !dob) { alert('Please enter your name and date of birth.'); return; }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Reading the stars...';
+
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('result-view').style.display = 'block';
+  document.getElementById('result-content').innerHTML = `<div class="loading-wrap"><div class="orbit"></div><p>Preparing your personal reading...</p></div>`;
+
+  const zodiac = getZodiac(dob);
+  const currentYear = new Date().getFullYear();
+
+  const prompt = `You are a warm, friendly astrology guide writing for everyday Indian users. The person's details: Name: ${name}, Date of birth: ${dobFmt(dob)}, Time of birth: ${tob||'not given'}, Place of birth: ${pob||'not given'}, Gender: ${gender||'not given'}, Star sign: ${zodiac.sign}, Main concern: ${concern}.
+
+Write a personal, warm astrology reading. Use ZERO technical astrology jargon — no "Saturn", "Rahu", "Ketu", "Nakshatra", "Mahadasha", "Dosha", "transit", "house", "debilitated", "retrograde", "ascendant". Describe everything in everyday language anyone can understand.
+
+Respond ONLY with a valid JSON object (no markdown, no extra text):
+{
+  "personality": "3-4 sentences about their core personality traits in simple words",
+  "career": "3-4 sentences about career strengths and ${currentYear} outlook",
+  "love": "3-4 sentences about love and relationship life",
+  "money": "3-4 sentences about financial tendencies and ${currentYear} money outlook",
+  "health": "3-4 sentences about health tendencies and what to watch",
+  "thisYear": "4-5 sentences about what ${currentYear} holds — opportunities, cautions, best months",
+  "luckyColor": "one color name",
+  "luckyColorHex": "a hex code for that color",
+  "advice": "2-3 sentences of warm, practical advice based on their main concern: ${concern}",
+  "strengths": ["strength1", "strength2", "strength3"]
+}
+Make every section feel personal to ${name}. Be positive but realistic. Write like a wise, caring friend.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','anthropic-dangerous-direct-browser-calls':'true'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await resp.json();
+    const text = (data.content||[]).map(b=>b.text||'').join('');
+    const r = JSON.parse(text.replace(/```json|```/g,'').trim());
+    renderResult(name, dob, zodiac, r);
+  } catch(e) {
+    document.getElementById('result-content').innerHTML = `<div class="loading-wrap"><p style="color:#E24B4A">Something went wrong. Please try again.</p><button class="back-btn" style="margin-top:1rem" onclick="goBack()">← Go back</button></div>`;
+  }
+  btn.disabled = false; btn.textContent = 'See my reading ✦';
+}
+
+function renderResult(name, dob, zodiac, r) {
+  const sections = [
+    {key:'personality',title:'Your personality',icon:'🌟',bg:'#FBF4E3'},
+    {key:'career',title:'Career',icon:'💼',bg:'#EDF4FB'},
+    {key:'love',title:'Love & relationships',icon:'💛',bg:'#FBF4E3'},
+    {key:'money',title:'Money',icon:'🌿',bg:'#EEF7EE'},
+    {key:'health',title:'Health',icon:'🌸',bg:'#FDF0F5'},
+    {key:'thisYear',title:`This year — ${new Date().getFullYear()}`,icon:'📅',bg:'#EDF4FB'},
+  ];
+
+  const cards = sections.map(s => `
+    <div class="sec-card">
+      <div class="sec-head">
+        <div class="sec-icon" style="background:${s.bg}">${s.icon}</div>
+        <div class="sec-title">${s.title}</div>
+      </div>
+      <div class="sec-body">${r[s.key]||''}${s.key==='personality' && r.strengths ? `<div class="strength-tags">${r.strengths.map(t=>`<span class="strength-tag">${t}</span>`).join('')}</div>` : ''}</div>
+    </div>`).join('');
+
+  document.getElementById('result-content').innerHTML = `
+    <div class="result-hero">
+      <div class="result-name">${name}</div>
+      <div class="result-dob">${dobFmt(dob) ? 'Born ' + dobFmt(dob) : ''}</div>
+      <span class="sign-pill">${zodiac.emoji} ${zodiac.sign}</span>
+    </div>
+    <div class="sections-list">
+      ${cards}
+      <div class="sec-card">
+        <div class="sec-head">
+          <div class="sec-icon" style="background:#FBF4E3">🎨</div>
+          <div class="sec-title">Your lucky color</div>
+        </div>
+        <div class="lucky-row">
+          <div class="color-swatch" style="background:${r.luckyColorHex||'#C9A84C'}"></div>
+          <div class="sec-body">${r.luckyColor||'Gold'} — wear it or keep it around you for positive energy this year.</div>
+        </div>
+      </div>
+      <div class="sec-card">
+        <div class="sec-head">
+          <div class="sec-icon" style="background:#FBF4E3">🙏</div>
+          <div class="sec-title">Personal advice for you</div>
+        </div>
+        <div class="advice-box">${r.advice||''}</div>
+      </div>
+    </div>
+    <p class="footer-note">Readings are for guidance and reflection only. Trust yourself above all.</p>
+  `;
+}
+</script>
+</body>
+</html>
